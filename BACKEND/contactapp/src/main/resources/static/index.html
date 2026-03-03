@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Contact Us</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #4e73df, #1cc88a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 360px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #4e73df;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #3b5fc9;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            color: green;
+            text-align: center;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .loading {
+            color: #333;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Contact Us</h2>
+
+    <form id="contactForm">
+        <input type="text" id="name" placeholder="Your Name" required>
+        <input type="email" id="email" placeholder="Your Email" required>
+        <textarea id="message" placeholder="Your Message" required></textarea>
+        <button type="submit" id="submitBtn">Send Message</button>
+    </form>
+
+    <p id="responseMessage"></p>
+</div>
+
+<script>
+    const backendUrl = "http://localhost:8080/contacts"; // Backend URL
+
+    const form = document.getElementById("contactForm");
+    const responseMessage = document.getElementById("responseMessage");
+    const submitBtn = document.getElementById("submitBtn");
+
+    form.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const contact = {
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            message: document.getElementById("message").value
+        };
+
+        submitBtn.disabled = true;
+        responseMessage.innerText = "Sending...";
+        responseMessage.className = "loading";
+
+        fetch(backendUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(contact)
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Server Error");
+            }
+            return response.json();
+        })
+        .then(data => {
+            responseMessage.innerText = "Message Sent Successfully!";
+            responseMessage.className = "success";
+            form.reset();
+        })
+        .catch(error => {
+            responseMessage.innerText = "Error sending message!";
+            responseMessage.className = "error";
+            console.error("Error:", error);
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+        });
+    });
+</script>
+
+</body>
+</html>

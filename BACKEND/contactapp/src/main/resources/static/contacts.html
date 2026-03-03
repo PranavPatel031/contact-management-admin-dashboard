@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact Management Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            transition: 0.3s ease;
+        }
+
+        body {
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        /* ===== DARK MODE ===== */
+        body.dark {
+            background: #1e1e2f;
+            color: white;
+        }
+
+        body.dark .container {
+            background: #2c2c3e;
+        }
+
+        body.dark th {
+            background: #6c63ff;
+        }
+
+        body.dark tr:hover {
+            background: #3a3a55;
+        }
+
+        body.dark .header {
+            background: linear-gradient(135deg, #232526, #414345);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #4e54c8, #8f94fb);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 22px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .dark-btn {
+            background: #343a40;
+            color: white;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .logout-btn:hover {
+            background: #b02a37;
+        }
+
+        /* Container */
+        .container {
+            width: 90%;
+            margin: auto;
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background: #4e54c8;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #f1f3ff;
+        }
+
+        .badge {
+            background: #4e54c8;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #777;
+            font-size: 14px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <div>
+            <h1>📊 Contact Management Dashboard</h1>
+            <p>Admin panel to view submitted contact details</p>
+        </div>
+
+        <div class="header-buttons">
+            <button class="btn dark-btn" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+
+            <!-- Logout Button -->
+            <form action="/logout" method="post">
+                <button class="btn logout-btn" type="submit">🚪 Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="container">
+        <h2>Saved Contacts</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Message</th>
+                </tr>
+            </thead>
+            <tbody id="contactTableBody">
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        © 2026 Contact App | Spring Boot & MySQL
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            document.body.classList.toggle("dark");
+        }
+
+        // Fetch Contacts
+        fetch("/contacts")
+            .then(response => response.json())
+            .then(data => {
+                const table = document.getElementById("contactTableBody");
+
+                if (data.length === 0) {
+                    table.innerHTML = `
+                        <tr>
+                            <td colspan="4" style="text-align:center;">No contacts found</td>
+                        </tr>`;
+                }
+
+                data.forEach(contact => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td><span class="badge">${contact.id}</span></td>
+                        <td>${contact.name}</td>
+                        <td>${contact.email}</td>
+                        <td>${contact.message}</td>
+                    `;
+                    table.appendChild(row);
+                });
+            })
+            .catch(error => console.error("Error:", error));
+
+    </script>
+
+</body>
+</html>
